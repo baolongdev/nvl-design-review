@@ -1,9 +1,9 @@
-import HeaderNav from './header-nav';
+import { TopBar } from '../top-bar';
 
-export default function Header() {
+export default function SettingsHeader({ title = 'Cài đặt' }: { title?: string }) {
    return (
       <div className="w-full flex flex-col items-center">
-         <HeaderNav />
+         <TopBar title={title} showSearch={false} />
       </div>
    );
 }

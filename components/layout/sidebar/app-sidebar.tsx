@@ -1,106 +1,73 @@
 'use client';
 
-import { RiGithubLine } from '@remixicon/react';
 import * as React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ShieldCheck } from 'lucide-react';
 
 import { HelpButton } from '@/components/layout/sidebar/help-button';
 import { NavInbox } from '@/components/layout/sidebar/nav-inbox';
-import { NavTeams } from '@/components/layout/sidebar/nav-teams';
+import { NavZones } from '@/components/layout/sidebar/nav-zones';
 import { NavWorkspace } from '@/components/layout/sidebar/nav-workspace';
 import { NavAccount } from '@/components/layout/sidebar/nav-account';
 import { NavFeatures } from '@/components/layout/sidebar/nav-features';
-import { NavTeamsSettings } from '@/components/layout/sidebar/nav-teams-settings';
+import { NavZonesSettings } from '@/components/layout/sidebar/nav-zones-settings';
 import { OrgSwitcher } from '@/components/layout/sidebar/org-switcher';
-import { Button } from '@/components/ui/button';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
-import Link from 'next/link';
-import { X } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import { BackToApp } from '@/components/layout/sidebar/back-to-app';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { chtkVersions } from '@/mock-data/criteria-groups';
+import { ORG_SLUG } from '@/mock-data/sidebar-nav';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-   const [open, setOpen] = React.useState(true);
    const pathname = usePathname();
    const isSettings = pathname.includes('/settings');
+   const activeChtk = chtkVersions.find((v) => v.available);
+
    return (
-      <Sidebar collapsible="offcanvas" {...props}>
+      <Sidebar data-tour="sidebar" collapsible="offcanvas" {...props}>
          <SidebarHeader>{isSettings ? <BackToApp /> : <OrgSwitcher />}</SidebarHeader>
          <SidebarContent>
             {isSettings ? (
                <>
                   <NavAccount />
                   <NavFeatures />
-                  <NavTeamsSettings />
+                  <NavZonesSettings />
                </>
             ) : (
                <>
                   <NavInbox />
                   <NavWorkspace />
-                  <NavTeams />
+                  <NavZones />
                </>
             )}
          </SidebarContent>
          <SidebarFooter>
             <div className="w-full flex flex-col gap-2">
-               <p className="text-center text-[11px] text-muted-foreground">
-                  BaseUI code on{' '}
+               {/*
+                  Bộ tiêu chuẩn đang áp dụng luôn hiển thị: mọi kết luận trên màn hình
+                  chỉ có nghĩa khi biết nó được đối chiếu với phiên bản CHTK nào.
+               */}
+               {activeChtk && (
                   <Link
-                     href="https://pro.lndev.me/templates"
-                     target="_blank"
-                     rel="noopener noreferrer"
-                     className="underline hover:text-foreground transition-colors"
+                     href={`/${ORG_SLUG}/rules`}
+                     className="group flex items-center gap-2 rounded-lg border p-2.5 transition-colors hover:bg-sidebar-accent"
                   >
-                     Square UI Pro
+                     <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-success/10 text-success">
+                        <ShieldCheck className="size-4" />
+                     </div>
+                     <div className="min-w-0 flex-1 leading-tight">
+                        <div className="truncate text-xs font-semibold">{activeChtk.name}</div>
+                        <div className="truncate text-[11px] text-muted-foreground">
+                           {activeChtk.ruleCount} tiêu chí đang áp dụng
+                        </div>
+                     </div>
                   </Link>
-               </p>
-               {open && (
-                  <div className="group/sidebar relative flex flex-col gap-2 rounded-lg border p-4 text-sm w-full">
-                     <div
-                        className="absolute top-2.5 right-2 z-10 cursor-pointer"
-                        onClick={() => setOpen(!open)}
-                        role="button"
-                     >
-                        <X className="size-4" />
-                     </div>
-                     <div className="text-balance text-lg font-semibold leading-tight group-hover/sidebar:underline">
-                        Open-source layouts by lndev-ui
-                     </div>
-                     <div>
-                        Collection of beautifully crafted open-source layouts UI built with
-                        shadcn/ui.
-                     </div>
-                     <Link
-                        target="_blank"
-                        rel="noreferrer"
-                        className="absolute inset-0"
-                        href="https://square.lndev.me"
-                     >
-                        <span className="sr-only">Square by lndev-ui</span>
-                     </Link>
-                     <Button size="sm" className="w-full">
-                        <Link
-                           href="https://square.lndev.me"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                        >
-                           square.lndev.me
-                        </Link>
-                     </Button>
-                  </div>
                )}
-               <a className="my-1.5" href="https://vercel.com/oss">
-                  <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge.svg" />
-               </a>
-               <div className="w-full flex items-center justify-between">
+               <div data-tour="sidebar-help" className="w-full flex items-center justify-between">
                   <HelpButton />
-                  <Button size="icon" variant="secondary" asChild>
-                     <Link
-                        href="https://github.com/ln-dev7/circle"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                     >
-                        <RiGithubLine className="size-4" />
-                     </Link>
+                  <Button size="xs" variant="secondary" asChild>
+                     <Link href={`/${ORG_SLUG}/reviews/new`}>Thẩm định mới</Link>
                   </Button>
                </div>
             </div>

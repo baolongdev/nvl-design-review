@@ -1,43 +1,36 @@
-import { InboxItem, inboxItems as mockNotifications, NotificationType } from '@/mock-data/inbox';
+import {
+   notifications as seedNotifications,
+   type NotificationItem,
+   type NotificationType,
+} from '@/mock-data/notifications';
 import { create } from 'zustand';
 
 interface NotificationsState {
-   // Data
-   notifications: InboxItem[];
-   selectedNotification: InboxItem | undefined;
+   notifications: NotificationItem[];
+   selectedNotification: NotificationItem | undefined;
 
-   // Actions
-   setSelectedNotification: (notification: InboxItem | undefined) => void;
+   setSelectedNotification: (notification: NotificationItem | undefined) => void;
    markAsRead: (id: string) => void;
    markAllAsRead: () => void;
    markAsUnread: (id: string) => void;
 
-   // Filters
-   getUnreadNotifications: () => InboxItem[];
-   getReadNotifications: () => InboxItem[];
-   getNotificationsByType: (type: NotificationType) => InboxItem[];
-   getNotificationsByUser: (userId: string) => InboxItem[];
+   getUnreadNotifications: () => NotificationItem[];
+   getReadNotifications: () => NotificationItem[];
+   getNotificationsByType: (type: NotificationType) => NotificationItem[];
 
-   // Utility functions
-   getNotificationById: (id: string) => InboxItem | undefined;
+   getNotificationById: (id: string) => NotificationItem | undefined;
    getUnreadCount: () => number;
 }
 
 export const useNotificationsStore = create<NotificationsState>((set, get) => ({
-   // Initial state
-   notifications: mockNotifications,
+   notifications: seedNotifications,
    selectedNotification: undefined,
 
-   // Actions
-   setSelectedNotification: (notification: InboxItem | undefined) => {
-      set({ selectedNotification: notification });
-   },
+   setSelectedNotification: (notification) => set({ selectedNotification: notification }),
 
-   markAsRead: (id: string) => {
+   markAsRead: (id) => {
       set((state) => ({
-         notifications: state.notifications.map((notification) =>
-            notification.id === id ? { ...notification, read: true } : notification
-         ),
+         notifications: state.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
          selectedNotification:
             state.selectedNotification?.id === id
                ? { ...state.selectedNotification, read: true }
@@ -47,21 +40,16 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
 
    markAllAsRead: () => {
       set((state) => ({
-         notifications: state.notifications.map((notification) => ({
-            ...notification,
-            read: true,
-         })),
+         notifications: state.notifications.map((n) => ({ ...n, read: true })),
          selectedNotification: state.selectedNotification
             ? { ...state.selectedNotification, read: true }
             : undefined,
       }));
    },
 
-   markAsUnread: (id: string) => {
+   markAsUnread: (id) => {
       set((state) => ({
-         notifications: state.notifications.map((notification) =>
-            notification.id === id ? { ...notification, read: false } : notification
-         ),
+         notifications: state.notifications.map((n) => (n.id === id ? { ...n, read: false } : n)),
          selectedNotification:
             state.selectedNotification?.id === id
                ? { ...state.selectedNotification, read: false }
@@ -69,29 +57,10 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
       }));
    },
 
-   // Filters
-   getUnreadNotifications: () => {
-      return get().notifications.filter((notification) => !notification.read);
-   },
+   getUnreadNotifications: () => get().notifications.filter((n) => !n.read),
+   getReadNotifications: () => get().notifications.filter((n) => n.read),
+   getNotificationsByType: (type) => get().notifications.filter((n) => n.type === type),
 
-   getReadNotifications: () => {
-      return get().notifications.filter((notification) => notification.read);
-   },
-
-   getNotificationsByType: (type: NotificationType) => {
-      return get().notifications.filter((notification) => notification.type === type);
-   },
-
-   getNotificationsByUser: (userId: string) => {
-      return get().notifications.filter((notification) => notification.user.id === userId);
-   },
-
-   // Utility functions
-   getNotificationById: (id: string) => {
-      return get().notifications.find((notification) => notification.id === id);
-   },
-
-   getUnreadCount: () => {
-      return get().notifications.filter((notification) => !notification.read).length;
-   },
+   getNotificationById: (id) => get().notifications.find((n) => n.id === id),
+   getUnreadCount: () => get().notifications.filter((n) => !n.read).length,
 }));

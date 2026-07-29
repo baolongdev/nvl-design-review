@@ -1,39 +1,47 @@
 import React from 'react';
 import {
-   MessageCircle,
    AtSign,
-   UserPlus,
-   GitPullRequest,
+   CheckCircle2,
+   MessageCircle,
    RotateCcw,
-   X,
-   Edit,
-   Plus,
+   Sparkles,
+   TriangleAlert,
    Upload,
+   UserPlus,
 } from 'lucide-react';
-import { NotificationType } from '@/mock-data/inbox';
+import { NotificationType } from '@/mock-data/notifications';
 import { cn } from '@/lib/utils';
 
 export function getNotificationIcon(type: NotificationType, className?: string) {
    switch (type) {
-      case 'comment':
-         return <MessageCircle className={cn('text-blue-500', className)} />;
-      case 'mention':
-         return <AtSign className={cn('text-orange-500', className)} />;
-      case 'assignment':
-         return <UserPlus className={cn('text-green-500', className)} />;
-      case 'status':
-         return <GitPullRequest className={cn('text-purple-500', className)} />;
-      case 'reopened':
-         return <RotateCcw className={cn('text-yellow-500', className)} />;
-      case 'closed':
-         return <X className={cn('text-gray-500', className)} />;
-      case 'edited':
-         return <Edit className={cn('text-indigo-500', className)} />;
-      case 'created':
-         return <Plus className={cn('text-emerald-500', className)} />;
-      case 'upload':
-         return <Upload className={cn('text-pink-500', className)} />;
+      case 'ai-hoan-thanh':
+         return <Sparkles className={cn('text-primary', className)} />;
+      case 'ai-loi':
+         return <TriangleAlert className={cn('text-destructive', className)} />;
+      case 'giao-viec':
+         return <UserPlus className={cn('text-info', className)} />;
+      case 'binh-luan':
+         return <MessageCircle className={cn('text-muted-foreground', className)} />;
+      case 'nhac-den':
+         return <AtSign className={cn('text-warning', className)} />;
+      case 'da-duyet':
+         return <CheckCircle2 className={cn('text-success', className)} />;
+      case 'mo-lai':
+         return <RotateCcw className={cn('text-warning', className)} />;
+      case 'nop-ho-so':
+         return <Upload className={cn('text-info', className)} />;
       default:
-         return <MessageCircle className={cn('text-blue-500', className)} />;
+         return <MessageCircle className={cn('text-muted-foreground', className)} />;
    }
 }
+
+export const notificationTypeLabels: Record<NotificationType, string> = {
+   'ai-hoan-thanh': 'AI hoàn thành',
+   'ai-loi': 'Lỗi xử lý',
+   'giao-viec': 'Giao việc',
+   'binh-luan': 'Bình luận',
+   'nhac-den': 'Nhắc tên',
+   'da-duyet': 'Đã duyệt',
+   'mo-lai': 'Mở lại',
+   'nop-ho-so': 'Nộp hồ sơ',
+};

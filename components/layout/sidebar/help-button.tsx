@@ -1,7 +1,15 @@
 'use client';
 
 import * as React from 'react';
-import { ExternalLink, HelpCircle, Keyboard, Search } from 'lucide-react';
+import {
+   BookOpen,
+   FileSpreadsheet,
+   HelpCircle,
+   Keyboard,
+   LifeBuoy,
+   Play,
+   Search,
+} from 'lucide-react';
 
 import {
    DropdownMenu,
@@ -14,91 +22,64 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
-import { RiBox3Fill, RiLinkedinFill, RiThreadsFill, RiTwitterXFill } from '@remixicon/react';
+import { ORG_SLUG } from '@/mock-data/sidebar-nav';
+import { useIntroTour } from '@/components/common/layout/intro-tour';
 
 export function HelpButton() {
+   const { startTour, resetTour } = useIntroTour();
+
+   const handleReplayTour = () => {
+      resetTour();
+      startTour();
+   };
+
    return (
       <DropdownMenu>
          <DropdownMenuTrigger asChild>
-            <Button size="icon" variant="outline">
+            <Button size="icon" variant="outline" aria-label="Trợ giúp">
                <HelpCircle className="size-4" />
             </Button>
          </DropdownMenuTrigger>
-         <DropdownMenuContent align="end" className="w-60">
+         <DropdownMenuContent align="end" className="w-64">
             <div className="p-2">
                <div className="relative">
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input type="search" placeholder="Search for help..." className="pl-8" />
+                  <Input type="search" placeholder="Tìm trong trợ giúp…" className="pl-8" />
                </div>
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Shortcuts</DropdownMenuLabel>
+            <DropdownMenuItem onClick={handleReplayTour}>
+               <Play className="mr-2 h-4 w-4" />
+               <span>Chạy lại hướng dẫn</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Tài liệu</DropdownMenuLabel>
+            <DropdownMenuItem asChild>
+               <Link href={`/${ORG_SLUG}/rules`}>
+                  <FileSpreadsheet className="mr-2 h-4 w-4" />
+                  <span>Bộ tiêu chuẩn CHTK 4 SAO</span>
+               </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+               <BookOpen className="mr-2 h-4 w-4" />
+               <span>Hướng dẫn thẩm định lại kết quả AI</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+               <LifeBuoy className="mr-2 h-4 w-4" />
+               <span>Báo lỗi nhận diện sai</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem>
                <Keyboard className="mr-2 h-4 w-4" />
-               <span>Keyboard shortcuts</span>
+               <span>Phím tắt</span>
                <span className="ml-auto text-xs text-muted-foreground">⌘/</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Follow me</DropdownMenuLabel>
-            <DropdownMenuItem asChild>
-               <Link href="https://x.com/ln_dev7" target="_blank">
-                  <RiTwitterXFill className="mr-2 h-4 w-4" />
-                  <span>X - Twitter</span>
-                  <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground" />
-               </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-               <Link href="https://threads.net/@ln_dev7" target="_blank">
-                  <RiThreadsFill className="mr-2 h-4 w-4" />
-                  <span>Threads</span>
-                  <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground" />
-               </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-               <Link href="https://linkedin.com/in/lndev" target="_blank">
-                  <RiLinkedinFill className="mr-2 h-4 w-4" />
-                  <span>LinkedIn</span>
-                  <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground" />
-               </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-               <Link href="https://lndev.mychariow.shop/prd_3cu1s0" target="_blank">
-                  <RiBox3Fill className="mr-2 h-4 w-4" />
-                  <span>Support project</span>
-               </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>What&apos;s new</DropdownMenuLabel>
-            <DropdownMenuItem asChild>
-               <Link href="https://ui.lndev.me" target="_blank" className="flex items-center">
-                  <div className="mr-2 flex h-4 w-4 items-center justify-center">
-                     <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
-                  </div>
-                  <span>Launch lndev-ui</span>
-               </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-               <Link href="https://lndev.me" target="_blank" className="flex items-center">
-                  <div className="mr-2 flex h-4 w-4 items-center justify-center">
-                     <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
-                  </div>
-                  <span>New portfolio</span>
-               </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-               <Link
-                  href="https://github.com/ln-dev7/circle"
-                  target="_blank"
-                  className="flex items-center"
-               >
-                  <div className="mr-2 flex h-4 w-4 items-center justify-center">
-                     <div className="h-1.5 w-1.5 rounded-full bg-transparent"></div>
-                  </div>
-                  <span>GitHub</span>
-                  <ExternalLink className="ml-2 h-3 w-3 text-muted-foreground" />
-               </Link>
-            </DropdownMenuItem>
+            <DropdownMenuLabel>Giới hạn hiện tại</DropdownMenuLabel>
+            <div className="px-2 pb-2 text-xs leading-relaxed text-muted-foreground">
+               Bản demo chạy trên dữ liệu mẫu. Nhóm tiêu chí cần phân tích hình học và phán đoán chủ
+               quan vẫn phải do người thẩm định quyết định.
+            </div>
          </DropdownMenuContent>
       </DropdownMenu>
    );

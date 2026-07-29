@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 import {
    SidebarGroup,
@@ -9,16 +10,18 @@ import {
    SidebarMenuButton,
    SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { accountItems } from '@/mock-data/side-bar-nav';
+import { accountItems } from '@/mock-data/sidebar-nav';
 
 export function NavAccount() {
+   const pathname = usePathname();
+
    return (
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-         <SidebarGroupLabel>Account</SidebarGroupLabel>
+         <SidebarGroupLabel>Tài khoản</SidebarGroupLabel>
          <SidebarMenu>
             {accountItems.map((item) => (
                <SidebarMenuItem key={item.name}>
-                  <SidebarMenuButton asChild>
+                  <SidebarMenuButton asChild isActive={pathname === item.url}>
                      <Link href={item.url}>
                         <item.icon className="size-4" />
                         <span>{item.name}</span>

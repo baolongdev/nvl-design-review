@@ -1,97 +1,53 @@
 import { create } from 'zustand';
 
+export type FilterType = 'verdict' | 'severity' | 'group' | 'checkType' | 'assignee' | 'review';
+
 export interface FilterState {
-   // Filter options
-   filters: {
-      status: string[];
-      assignee: string[];
-      priority: string[];
-      labels: string[];
-      project: string[];
-   };
+   filters: Record<FilterType, string[]>;
 
-   // Actions
-   setFilter: (
-      type: 'status' | 'assignee' | 'priority' | 'labels' | 'project',
-      ids: string[]
-   ) => void;
-   toggleFilter: (
-      type: 'status' | 'assignee' | 'priority' | 'labels' | 'project',
-      id: string
-   ) => void;
+   setFilter: (type: FilterType, ids: string[]) => void;
+   toggleFilter: (type: FilterType, id: string) => void;
    clearFilters: () => void;
-   clearFilterType: (type: 'status' | 'assignee' | 'priority' | 'labels' | 'project') => void;
+   clearFilterType: (type: FilterType) => void;
 
-   // Utility
    hasActiveFilters: () => boolean;
    getActiveFiltersCount: () => number;
 }
 
-export const useFilterStore = create<FilterState>((set, get) => ({
-   // Initial state
-   filters: {
-      status: [],
-      assignee: [],
-      priority: [],
-      labels: [],
-      project: [],
-   },
+const empty = (): Record<FilterType, string[]> => ({
+   verdict: [],
+   severity: [],
+   group: [],
+   checkType: [],
+   assignee: [],
+   review: [],
+});
 
-   // Actions
+export const useFilterStore = create<FilterState>((set, get) => ({
+   filters: empty(),
+
    setFilter: (type, ids) => {
-      set((state) => ({
-         filters: {
-            ...state.filters,
-            [type]: ids,
-         },
-      }));
+      set((state) => ({ filters: { ...state.filters, [type]: ids } }));
    },
 
    toggleFilter: (type, id) => {
       set((state) => {
-         const currentFilters = state.filters[type];
-         const newFilters = currentFilters.includes(id)
-            ? currentFilters.filter((item) => item !== id)
-            : [...currentFilters, id];
-
-         return {
-            filters: {
-               ...state.filters,
-               [type]: newFilters,
-            },
-         };
+         const current = state.filters[type];
+         const next = current.includes(id)
+            ? current.filter((item) => item !== id)
+            : [...current, id];
+         return { filters: { ...state.filters, [type]: next } };
       });
    },
 
-   clearFilters: () => {
-      set({
-         filters: {
-            status: [],
-            assignee: [],
-            priority: [],
-            labels: [],
-            project: [],
-         },
-      });
-   },
+   clearFilters: () => set({ filters: empty() }),
 
    clearFilterType: (type) => {
-      set((state) => ({
-         filters: {
-            ...state.filters,
-            [type]: [],
-         },
-      }));
+      set((state) => ({ filters: { ...state.filters, [type]: [] } }));
    },
 
-   // Utility
-   hasActiveFilters: () => {
-      const { filters } = get();
-      return Object.values(filters).some((filterArray) => filterArray.length > 0);
-   },
+   hasActiveFilters: () => Object.values(get().filters).some((arr) => arr.length > 0),
 
-   getActiveFiltersCount: () => {
-      const { filters } = get();
-      return Object.values(filters).reduce((acc, curr) => acc + curr.length, 0);
-   },
+   getActiveFiltersCount: () =>
+      Object.values(get().filters).reduce((acc, arr) => acc + arr.length, 0),
 }));
