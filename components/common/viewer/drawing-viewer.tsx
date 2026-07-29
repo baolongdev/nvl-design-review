@@ -162,6 +162,7 @@ function DrawingViewerPdf({ review, findings, selectedId, onSelect }: DrawingVie
 
       window.addEventListener('keydown', onKeyDown);
       return () => window.removeEventListener('keydown', onKeyDown);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [activePage, numPages]);
 
    // ── Mouse wheel zoom (Ctrl + scroll) ─────────────────────
@@ -407,24 +408,32 @@ function DrawingViewerPdf({ review, findings, selectedId, onSelect }: DrawingVie
                   willChange: isPanning ? 'transform' : undefined,
                }}
             >
-               <PdfPageRenderer
-                  file={review.pdfUrl!}
-                  pageNumber={activePage}
-                  width={scaledWidth}
-                  renderHeight={scaledHeight}
-                  onDocumentLoad={(info) => setNumPages(info.numPages)}
-                  onPageLoad={(page) => setNaturalPageSize({ w: page.width, h: page.height })}
-                  loading={
+               <Suspense
+                  fallback={
                      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                        Đang tải PDF…
+                        Đang tải bản vẽ…
                      </div>
                   }
-                  error={
-                     <div className="flex h-full items-center justify-center text-sm text-destructive">
-                        Không thể tải file PDF.
-                     </div>
-                  }
-               />
+               >
+                  <PdfPageRenderer
+                     file={review.pdfUrl!}
+                     pageNumber={activePage}
+                     width={scaledWidth}
+                     renderHeight={scaledHeight}
+                     onDocumentLoad={(info) => setNumPages(info.numPages)}
+                     onPageLoad={(page) => setNaturalPageSize({ w: page.width, h: page.height })}
+                     loading={
+                        <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                           Đang tải PDF…
+                        </div>
+                     }
+                     error={
+                        <div className="flex h-full items-center justify-center text-sm text-destructive">
+                           Không thể tải file PDF.
+                        </div>
+                     }
+                  />
+               </Suspense>
 
                {/* Overlay markers */}
                {pageFindings.length > 0 && (
